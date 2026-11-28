@@ -37,16 +37,10 @@ interface GalleryItem {
   image: string;
 }
 
-interface CertificateDocument {
-  label: string;
-  file: string;
-}
-
 interface RecognitionSlide {
   title: string;
   organization: string;
   description: string;
-  year: string;
   image?: string;
   document?: string;
 }
@@ -107,36 +101,36 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       endDate: '2026-10-31'
     },
     {
-      badge: 'Organic Roots',
-      title: 'Pure sweetness, grown with care.',
-      subtitle: 'Traditional jaggery and natural pantry essentials crafted for a healthier, happier kitchen.',
+      badge: 'From Mudhol',
+      title: 'Jaggery for tea and cooking.',
+      subtitle: 'Choose lumps, powder, cubes or liquid jaggery.',
       image: 'assets/images/jaggery-lumps.png',
       primaryCta: 'Explore products',
       secondaryCta: 'Our story'
     },
     {
-      badge: 'Farm to Table',
-      title: 'A richer way to sweeten every day.',
-      subtitle: 'From organic sugarcane to mindful pantry staples, JAGORAY brings the goodness of the farm to your home.',
+      badge: 'Four types',
+      title: 'Four ways to buy jaggery.',
+      subtitle: 'Lumps, powder, cubes or liquid.',
       image: 'assets/images/jaggery-powder.png',
-      primaryCta: 'Shop now',
-      secondaryCta: 'Discover quality'
+      primaryCta: 'Explore products',
+      secondaryCta: 'How we started'
     },
     {
-      badge: 'Traditional Craft',
-      title: 'Natural ingredients, timeless taste.',
-      subtitle: 'Slow-crafted products designed to keep flavour, origin and authenticity at the heart of every meal.',
+      badge: 'For your kitchen',
+      title: 'A few more things for your kitchen.',
+      subtitle: 'We also have turmeric, curry leaf and moringa powders, and red gongura tea.',
       image: 'assets/images/liquid-jaggery.png',
-      primaryCta: 'Order today',
-      secondaryCta: 'Learn more'
+      primaryCta: 'See the range',
+      secondaryCta: 'Contact us'
     },
     {
-      badge: 'Everyday Wellness',
-      title: 'Fresh flavours for modern living.',
-      subtitle: 'Organic pantry favourites with the warmth of tradition and the ease of everyday use.',
+      badge: 'JAGORAY products',
+      title: 'Everyday products for your kitchen.',
+      subtitle: 'See our turmeric, curry leaf and moringa powders, and red gongura tea.',
       image: 'assets/images/turmeric.png',
-      primaryCta: 'Explore pantry',
-      secondaryCta: 'See our story'
+      primaryCta: 'See the range',
+      secondaryCta: 'How we started'
     }
   ];
   currentSlide = 0;
@@ -171,7 +165,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       category: 'Jaggery',
       detailLabel: 'Signature Jaggery',
       image: 'assets/Product_images/jaggery_lump.png',
-      description: 'JAGORAY Organic Jaggery is crafted from organic sugarcane using traditional methods, preserving the natural character and rich caramel-like sweetness of jaggery.',
+      description: 'Jaggery in solid pieces. Break off a piece for tea or cooking.',
       price: '₹99 / 900-950 g',
       packSize: '900-950 g',
       ingredients: 'Organic sugarcane jaggery',
@@ -182,7 +176,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       category: 'Jaggery',
       detailLabel: 'Everyday Sweetener',
       image: 'assets/Product_images/jaggery_powder.png',
-      description: 'A naturally unrefined sweetener with a convenient granular texture, designed for beverages, cooking and everyday recipes.',
+      description: 'Jaggery powder for tea, coffee and cooking.',
       price: '₹149 / 1 kg',
       packSize: '500 g | 1 kg',
       ingredients: 'Organic sugarcane jaggery',
@@ -193,7 +187,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       category: 'Jaggery',
       detailLabel: 'Traditional Sweetener',
       image: 'assets/Product_images/liquid_jaggery.png',
-      description: 'Smooth, pourable jaggery made for traditional recipes, beverages and modern kitchen use.',
+      description: 'Pour liquid jaggery into drinks or recipes.',
       price: '₹99 / 500 g',
       packSize: '500 g | 1 kg',
       ingredients: 'Organic sugarcane jaggery',
@@ -204,7 +198,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       category: 'Jaggery',
       detailLabel: 'Convenient Format',
       image: 'assets/Product_images/jaggery_cubes.png',
-      description: 'Portion-friendly jaggery cubes that bring the same traditional sweetness in a simple modern format.',
+      description: 'Jaggery cubes for tea or a quick sweet bite.',
       price: '₹99 / 500 g',
       packSize: '500 g | 1 kg',
       ingredients: 'Organic sugarcane jaggery',
@@ -215,7 +209,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       category: 'Jaggery',
       detailLabel: 'Flavoured Jaggery',
       image: 'assets/Product_images/masala_jaggery_cubes.png',
-      description: 'A distinctive combination of traditional jaggery and warming spices, designed as a convenient natural treat.',
+      description: 'Jaggery cubes with spices.',
       price: '₹149 / 500 g',
       packSize: '500 g | 1 kg',
       ingredients: 'Jaggery and selected warming spices',
@@ -226,7 +220,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       category: 'Pantry',
       detailLabel: 'Organic Pantry',
       image: 'assets/Product_images/turmeric_powder.png',
-      description: 'Organic turmeric powder made for everyday cooking and traditional wellness routines.',
+      description: 'Turmeric powder for curries, dal and other meals.',
       price: '₹125 / 250g',
       packSize: '100 g | 250 g | 500 g | 1 kg',
       ingredients: 'Organic turmeric',
@@ -237,7 +231,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       category: 'Pantry',
       detailLabel: 'Organic Pantry',
       image: 'assets/Product_images/curry_leaves_powder.png',
-      description: 'A convenient way to bring the aroma and character of curry leaves into everyday food preparation.',
+      description: 'Curry leaf powder to add to your cooking.',
       price: '₹99 / 100 g',
       packSize: '100 g | 250 g | 500 g',
       ingredients: 'Organic curry leaves',
@@ -248,7 +242,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       category: 'Pantry',
       detailLabel: 'Organic Pantry',
       image: 'assets/Product_images/moringa_powder.png',
-      description: 'Finely milled moringa leaves for easy use in smoothies, cooking and everyday nutrition-focused recipes.',
+      description: 'Add moringa powder to soups, dal or smoothies.',
       price: '₹99 / 100 g',
       packSize: '250 g | 500 g',
       ingredients: 'Organic moringa leaves',
@@ -259,7 +253,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       category: 'Pantry',
       detailLabel: 'Organic Pantry',
       image: 'assets/Product_images/red_gongura.png',
-      description: 'A tangy herbal infusion made from red gongura petals, with a bright, tart flavour. Enjoy it hot or chilled.',
+      description: 'Red gongura tea has a tart taste. Drink it hot or cold.',
       price: '₹99 / 100 g',
       packSize: '250 g | 500 g',
       ingredients: 'Organic red gongura petals',
@@ -353,9 +347,9 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   readonly trustHighlights = [
     { value: 'Since 2010', label: 'Rooted in organic farming and traditional processing', icon: 'fas fa-calendar-check' },
-    { value: 'Pan Karnataka', label: 'Doorstep delivery across key Karnataka locations', icon: 'fas fa-truck' },
-    { value: 'Farm-led', label: 'Raw materials sourced from trusted organic agriculture', icon: 'fas fa-seedling' },
-    { value: 'Quality-first', label: 'Carefully selected ingredients and transparent sourcing', icon: 'fas fa-shield-halved' }
+    { value: 'Pan Karnataka', label: 'Doorstep delivery across key Karnataka locations', icon: 'fas fa-location-dot' },
+    { value: 'Farm-led', label: 'Raw materials sourced from trusted organic agriculture', icon: 'fas fa-cubes-stacked' },
+    { value: 'Quality-first', label: 'Carefully selected ingredients and transparent sourcing', icon: 'fas fa-leaf' }
   ];
 
   readonly testimonials = [
@@ -387,7 +381,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     },
     {
       question: 'Can I order for wholesale or partnerships?',
-      answer: 'Yes. We welcome retail, bulk and partnership enquiries. Please use the enquiry form or WhatsApp to share your requirement.'
+      answer: 'Yes. We welcome retail, bulk and partnership enquiries. Please share your requirement through WhatsApp or email.'
     },
     {
       question: 'Do you provide certificate documents?',
@@ -395,68 +389,49 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     }
   ];
 
-  readonly certificateDocuments: CertificateDocument[] = [
-    { label: 'FSSAI certificate', file: 'https://example.com/certificates/jagoray-fssai.pdf' },
-    { label: 'Organic land', file: 'https://example.com/certificates/jagoray-organic-land.pdf' },
-    { label: 'ISO certificate', file: 'https://example.com/certificates/jagoray-iso.pdf' }
-  ];
-
   readonly founderProfile = {
     name: 'Shrikant Kumbar',
     title: 'Founder',
     organization: 'Tejas Organic Foods',
-    summary: 'A farm-first entrepreneur focused on honest ingredients, transparent sourcing and sustainable organic value chains.',
+    summary: 'Founded in 2010, Tejas Organic Foods is based in Mudhol, Karnataka.',
     image: 'assets/images/Founder.jpg'
   };
-
-  readonly deliveryAreas = [
-    { city: 'Mudhol', pincode: '587113', eta: 'Same day / next day' },
-    { city: 'Bagalkot', pincode: '587101', eta: '1–2 days' },
-    { city: 'Hubballi', pincode: '580020', eta: '2–3 days' },
-    { city: 'Belagavi', pincode: '590001', eta: '2–4 days' },
-    { city: 'Vijayapura', pincode: '586101', eta: '2–4 days' },
-    { city: 'Bengaluru', pincode: '560001', eta: '3–5 days' }
-  ];
 
   readonly businessHours = {
     weekdays: 'Monday to Saturday — 9:00 AM to 7:00 PM',
     sunday: 'Sunday — 10:00 AM to 2:00 PM',
-    note: 'Order support and dispatch coordination are available during business hours.'
+    note: 'Call or message us during these hours.'
   };
 
   readonly policies = {
-    shipping: 'Shipping is available across Karnataka and selected city deliveries. Orders above ₹1,000 qualify for free local delivery in select areas.',
-    privacy: 'We use your contact details only to process orders, answer enquiries and share relevant product updates. We do not sell or share your information publicly.',
-    refund: 'If a product is damaged or incorrect on delivery, please notify us within 24 hours with photos and order details for a replacement or refund review.'
+    shipping: 'We deliver across Karnataka and to selected cities. In some areas, local delivery is free on orders over ₹1,000. Ask us if we deliver to your PIN code.',
+    privacy: 'We use your contact details to handle your order, answer your questions and send product updates. We do not sell your details or share them publicly.',
+    refund: 'If your order arrives damaged or has the wrong item, contact us within 24 hours. Send a photo and your order details so we can review a replacement or refund.'
   };
 
   readonly recognitionSlides: RecognitionSlide[] = [
     {
       title: 'Krishi Pandith Award',
       organization: 'Karnataka State Department of Agriculture',
-      description: 'Recognition for meaningful work in agriculture and farm-led food production.',
-      year: 'Recognition highlight',
+      description: 'Award from the Karnataka State Department of Agriculture.',
       image: 'assets/images/krishi-pandith.jpeg'
     },
     {
       title: 'ASPEE Award',
       organization: 'ASPEE Foundation',
-      description: 'A recognition connected with agricultural innovation, stewardship and rural progress.',
-      year: 'Recognition highlight',
+      description: 'Award from the ASPEE Foundation.',
       image: 'assets/images/Aspee.jpg'
     },
     {
       title: 'University Recognition',
       organization: 'University of Agricultural Sciences, Dharwad',
-      description: 'Recognition from an agricultural institution that reflects the brand\'s farming roots.',
-      year: 'Recognition highlight',
+      description: 'Recognition from the University of Agricultural Sciences, Dharwad.',
       image: 'assets/images/uasd.jpg'
     },
     {
       title: 'Bhu-Tapasvi Recognition',
-      organization: 'Agriculture and soil stewardship',
-      description: 'A tribute to dedication, patience and long-term care for the land.',
-      year: 'Recognition highlight',
+      organization: 'Agriculture and soil care',
+      description: 'Recognition for work in agriculture and soil care.',
       image: 'assets/images/bhu-tapasvi.jpeg'
     },
     // {
@@ -471,7 +446,6 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   readonly complianceDetails = {
     fssaiLicenseNumber: '11224301000069',
     organicCertificationNumber: 'PGS India - 20251212112536',
-    // isoCertificationNumber: 'ISO 9001:2015-2026-0482',
     udyamRegistrationNumber: 'UDYAM-KR-01-0012889',
     gstin: '29BYTPK6690L1Z9'
   };
