@@ -15,6 +15,9 @@ interface HeroSlide {
   secondaryCta: string;
   advertisement?: boolean;
   mobileImage?: string;
+  alt?: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 interface Product {
@@ -62,6 +65,8 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   isMobileHeaderVisible = true;
   private lastScrollY = 0;
   private autoplayTimer: number | null = null;
+  private heroScheduleTimer: number | null = null;
+  private lastHeroScheduleDate = '';
   private recognitionAutoplayTimer: number | null = null;
   private heroVisibilityObserver: IntersectionObserver | null = null;
   private recognitionVisibilityObserver: IntersectionObserver | null = null;
@@ -79,11 +84,27 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       badge: '',
       title: '',
       subtitle: '',
+      image: 'assets/advertisement/black-friday-landscape.png',
+      primaryCta: '',
+      secondaryCta: '',
+      advertisement: true,
+      mobileImage: 'assets/advertisement/black-friday-portrait.png',
+      alt: 'JAGORAY Black Friday organic products sale',
+      startDate: '2026-11-20',
+      endDate: '2026-11-30'
+    },
+    {
+      badge: '',
+      title: '',
+      subtitle: '',
       image: 'assets/advertisement/dussehra_landscape.png',
       primaryCta: '',
       secondaryCta: '',
       advertisement: true,
-      mobileImage: 'assets/advertisement/dussehra_portrait.PNG'
+      mobileImage: 'assets/advertisement/dussehra_portrait.PNG',
+      alt: 'JAGORAY Dussehra festival greeting',
+      startDate: '2026-10-01',
+      endDate: '2026-10-31'
     },
     {
       badge: 'Organic Roots',
@@ -126,7 +147,15 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   recognitionTouchEndX = 0;
   selectedProduct: Product | null = null;
   selectedGallery: GalleryItem | null = null;
+  selectedOrderPackSize = '';
+  selectedOrderQuantity = 1;
+  orderContact = {
+    name: '',
+    phone: '',
+    deliveryArea: ''
+  };
   selectedCategory: 'All' | 'Jaggery' | 'Pantry' = 'All';
+  private modalReturnFocus: HTMLElement | null = null;
 
   contact = {
     name: '',
@@ -454,11 +483,24 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     return this.products.filter((product) => product.category === this.selectedCategory);
   }
 
+  get visibleHeroSlides(): HeroSlide[] {
+    const today = this.getIndiaDate();
+    return this.heroSlides.filter((slide) => {
+      if (!slide.advertisement) {
+        return true;
+      }
+
+      return Boolean(slide.startDate && slide.endDate && today >= slide.startDate && today <= slide.endDate);
+    });
+  }
+
   ngOnInit(): void {
     const savedLanguage = window.localStorage.getItem('jagoray-language');
     this.language = savedLanguage === 'kn' ? 'kn' : 'en';
     document.documentElement.lang = this.language;
     this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.lastHeroScheduleDate = this.getIndiaDate();
+    this.heroScheduleTimer = window.setInterval(() => this.refreshHeroSchedule(), 60000);
     this.startAutoplay();
     this.startRecognitionAutoplay();
   }
@@ -496,6 +538,9 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.stopAutoplay();
+    if (this.heroScheduleTimer !== null) {
+      window.clearInterval(this.heroScheduleTimer);
+    }
     this.stopRecognitionAutoplay();
     this.heroVisibilityObserver?.disconnect();
     this.recognitionVisibilityObserver?.disconnect();
@@ -506,19 +551,29 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   }
 
   nextSlide(): void {
-    this.currentSlide = (this.currentSlide + 1) % this.heroSlides.length;
+    const slideCount = this.visibleHeroSlides.length;
+    if (slideCount === 0) {
+      return;
+    }
+
+    this.currentSlide = (this.currentSlide + 1) % slideCount;
     this.scheduleHeroAnimation();
     this.restartAutoplay();
   }
 
   prevSlide(): void {
-    this.currentSlide = (this.currentSlide - 1 + this.heroSlides.length) % this.heroSlides.length;
+    const slideCount = this.visibleHeroSlides.length;
+    if (slideCount === 0) {
+      return;
+    }
+
+    this.currentSlide = (this.currentSlide - 1 + slideCount) % slideCount;
     this.scheduleHeroAnimation();
     this.restartAutoplay();
   }
 
   goToSlide(index: number): void {
-    if (index < 0 || index >= this.heroSlides.length) {
+    if (index < 0 || index >= this.visibleHeroSlides.length) {
       return;
     }
 
@@ -608,14 +663,40 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   private startAutoplay(): void {
     this.stopAutoplay();
-    if (this.prefersReducedMotion || document.hidden || !this.heroInView || this.heroPaused) {
+    const slideCount = this.visibleHeroSlides.length;
+    if (slideCount < 2 || this.prefersReducedMotion || document.hidden || !this.heroInView || this.heroPaused) {
       return;
     }
 
     this.autoplayTimer = window.setInterval(() => {
-      this.currentSlide = (this.currentSlide + 1) % this.heroSlides.length;
+      this.currentSlide = (this.currentSlide + 1) % this.visibleHeroSlides.length;
       this.scheduleHeroAnimation();
     }, 5000);
+  }
+
+  private refreshHeroSchedule(): void {
+    const today = this.getIndiaDate();
+    if (today === this.lastHeroScheduleDate) {
+      return;
+    }
+
+    this.lastHeroScheduleDate = today;
+    this.currentSlide = Math.min(this.currentSlide, this.visibleHeroSlides.length - 1);
+    this.scheduleHeroAnimation();
+    this.startAutoplay();
+  }
+
+  private getIndiaDate(): string {
+    const dateParts = new Intl.DateTimeFormat('en', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(new Date());
+    const part = (type: Intl.DateTimeFormatPartTypes): string =>
+      dateParts.find((datePart) => datePart.type === type)?.value ?? '';
+
+    return `${part('year')}-${part('month')}-${part('day')}`;
   }
 
   private restartAutoplay(): void {
@@ -651,11 +732,24 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     this.selectedCategory = category;
   }
 
-  productWhatsAppLink(product: Product): string {
+  productPackSizes(product: Product): string[] {
+    return product.packSize.split('|').map((packSize) => packSize.trim()).filter(Boolean);
+  }
+
+  productWhatsAppLink(
+    product: Product,
+    packSize = product.packSize,
+    quantity = 1,
+    contact = this.orderContact
+  ): string {
     const productName = this.translate(product.name);
+    const safeQuantity = Math.max(1, Math.floor(Number(quantity) || 1));
+    const name = this.sanitizeText(contact.name, '', 100);
+    const phone = this.sanitizeText(contact.phone, '', 30);
+    const deliveryArea = this.sanitizeText(contact.deliveryArea, '', 100);
     const text = this.language === 'kn'
-      ? `ನಮಸ್ಕಾರ JAGORAY, ನನಗೆ ${productName} ಬಗ್ಗೆ ಮಾಹಿತಿ ಬೇಕು. ದಯವಿಟ್ಟು ವಿವರಗಳು, ಪ್ಯಾಕ್ ಗಾತ್ರಗಳು ಮತ್ತು ಲಭ್ಯತೆ ತಿಳಿಸಿ.`
-      : `Hello JAGORAY, I am interested in ${product.name}. Please share product details, pack sizes and availability.`;
+      ? `ನಮಸ್ಕಾರ JAGORAY, ನನಗೆ ${productName} ಆರ್ಡರ್ ಮಾಡಲು ಇಷ್ಟವಿದೆ.\nಪ್ಯಾಕ್ ಗಾತ್ರ: ${packSize}\nಪ್ರಮಾಣ: ${safeQuantity}${name ? `\nಹೆಸರು: ${name}` : ''}${phone ? `\nದೂರವಾಣಿ: ${phone}` : ''}${deliveryArea ? `\nವಿತರಣಾ ಪ್ರದೇಶ / ಪಿನ್‌ಕೋಡ್: ${deliveryArea}` : ''}\nದಯವಿಟ್ಟು ಲಭ್ಯತೆ ಮತ್ತು ವಿತರಣೆಯನ್ನು ದೃಢೀಕರಿಸಿ.`
+      : `Hello JAGORAY, I would like to order:\nProduct: ${product.name}\nPack size: ${packSize}\nQuantity: ${safeQuantity}${name ? `\nName: ${name}` : ''}${phone ? `\nPhone: ${phone}` : ''}${deliveryArea ? `\nDelivery area / PIN code: ${deliveryArea}` : ''}\nPlease confirm availability and delivery.`;
     return `https://wa.me/919740813888?text=${encodeURIComponent(text)}`;
   }
 
@@ -687,16 +781,60 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   }
 
   openProduct(product: Product): void {
+    this.rememberModalReturnFocus();
     this.selectedProduct = product;
+    this.selectedOrderPackSize = this.productPackSizes(product)[0] ?? product.packSize;
+    this.selectedOrderQuantity = 1;
+    this.orderContact = { name: '', phone: '', deliveryArea: '' };
+    this.focusModalCloseButton();
   }
 
   openGallery(item: GalleryItem): void {
+    this.rememberModalReturnFocus();
     this.selectedGallery = item;
+    this.focusModalCloseButton();
   }
 
   closeModal(): void {
     this.selectedProduct = null;
     this.selectedGallery = null;
+    const returnFocus = this.modalReturnFocus;
+    this.modalReturnFocus = null;
+    window.setTimeout(() => returnFocus?.focus(), 0);
+  }
+
+  private rememberModalReturnFocus(): void {
+    this.modalReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }
+
+  private focusModalCloseButton(): void {
+    window.setTimeout(() => document.querySelector<HTMLElement>('[role="dialog"] .modal-close')?.focus(), 0);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onModalTab(event: KeyboardEvent): void {
+    if ((!this.selectedProduct && !this.selectedGallery) || event.key !== 'Tab') {
+      return;
+    }
+
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]');
+    const focusable = dialog?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+    if (!focusable?.length) {
+      event.preventDefault();
+      return;
+    }
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !dialog?.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !dialog?.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   submitContact(): void {
@@ -763,6 +901,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
 
   @HostListener('document:visibilitychange')
   onDocumentVisibilityChange(): void {
+    this.refreshHeroSchedule();
     this.startAutoplay();
     this.startRecognitionAutoplay();
   }

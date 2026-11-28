@@ -80,7 +80,7 @@
       (mouseenter)="setHeroPaused(true)" (mouseleave)="setHeroPaused(false)" (focusin)="setHeroPaused(true)"
       (focusout)="onHeroFocusOut($event)" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
       <div class="luxury-slider-track" [style.transform]="'translateX(-' + (currentSlide * 100) + '%)'">
-        <article class="luxury-slide" *ngFor="let slide of heroSlides; let i = index"
+        <article class="luxury-slide" *ngFor="let slide of visibleHeroSlides; let i = index"
           [class.active]="i === currentSlide" [class.advertisement-slide]="slide.advertisement">
           <picture *ngIf="slide.advertisement" class="luxury-advertisement-backdrop" aria-hidden="true">
             <source media="(max-width: 640px)" [srcset]="slide.mobileImage">
@@ -88,7 +88,7 @@
           </picture>
           <picture *ngIf="slide.advertisement" class="luxury-advertisement-art">
             <source media="(max-width: 640px)" [srcset]="slide.mobileImage">
-            <img [src]="slide.image" alt="JAGORAY Dussehra festival greeting">
+            <img [src]="slide.image" [alt]="slide.alt || translate('JAGORAY promotional banner')">
           </picture>
           <div *ngIf="!slide.advertisement" class="luxury-slide-image"
             [style.background-image]="'url(' + slide.image + ')'" aria-hidden="true">
@@ -117,7 +117,7 @@
       </button>
 
       <div class="slider-dots" [attr.aria-label]="translate('Slide pagination')">
-        <button *ngFor="let slide of heroSlides; let i = index" type="button" [class.active]="i === currentSlide"
+        <button *ngFor="let slide of visibleHeroSlides; let i = index" type="button" [class.active]="i === currentSlide"
           (click)="goToSlide(i)" [attr.aria-label]="translate('Go to slide ') + (i + 1)"></button>
       </div>
     </section>
@@ -299,7 +299,7 @@
               <!-- <span class="product-number">{{ (i + 1).toString().padStart(2, '0') }}</span> -->
               <!-- <span class="product-tag">{{ product.category }}</span> -->
               <div class="product-art-backdrop"></div>
-              <img [src]="product.image" [alt]="translate(product.name)">
+              <img [src]="product.image" [alt]="translate(product.name)" loading="lazy" decoding="async">
               <!-- <span class="image-action"><i class="fas fa-plus" aria-hidden="true"></i></span> -->
             </button>
             <div class="product-body">
@@ -313,9 +313,9 @@
               <div class="product-footer">
                 <button type="button" class="text-link" (click)="openProduct(product)">{{ translate('View details') }}
                   <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
-                <a class="mini-order" [href]="productWhatsAppLink(product)" target="_blank" rel="noopener"
-                  [attr.aria-label]="translate('Enquire about product on WhatsApp')"><i class="fab fa-whatsapp"
-                    aria-hidden="true"></i></a>
+                <button class="mini-order" type="button" (click)="openProduct(product)"
+                  [attr.aria-label]="translate('Order on WhatsApp') + ': ' + translate(product.name)"><i class="fab fa-whatsapp"
+                    aria-hidden="true"></i></button>
               </div>
             </div>
           </article>
@@ -783,27 +783,63 @@
   </footer>
 
   <div class="modal-backdrop" *ngIf="selectedProduct || selectedGallery" (click)="closeModal()">
-    <div class="modal-card product-modal" *ngIf="selectedProduct" role="dialog" aria-modal="true"
-      [attr.aria-label]="translate(selectedProduct.name)" (click)="$event.stopPropagation()">
+    <div class="modal-card product-modal" *ngIf="selectedProduct" role="dialog" aria-modal="true" tabindex="-1"
+      aria-labelledby="product-dialog-title" (click)="$event.stopPropagation()">
       <button class="modal-close" type="button" [attr.aria-label]="translate('Close product details')"
         (click)="closeModal()"><i class="fas fa-xmark" aria-hidden="true"></i></button>
-      <div class="modal-image"><img [src]="selectedProduct.image" [alt]="translate(selectedProduct.name)"></div>
+      <div class="modal-image"><img [src]="selectedProduct.image" [alt]="translate(selectedProduct.name)"
+          loading="lazy" decoding="async"></div>
       <div class="modal-content">
-        <span class="eyebrow">{{ translate(selectedProduct.category) }}</span>
-        <h2>{{ translate(selectedProduct.name) }}</h2>
-        <p>{{ translate(selectedProduct.description) }}</p>
+        <!-- <span class="eyebrow">{{ translate(selectedProduct.category) }}</span> -->
+        <h2 id="product-dialog-title">{{ translate(selectedProduct.name) }}</h2>
+        <!-- <p>{{ translate(selectedProduct.description) }}</p>
         <div class="product-facts">
           <div><span>{{ translate('Ingredients') }}</span><strong>{{ translate(selectedProduct.ingredients) }}</strong>
           </div>
           <div><span>{{ translate('Pack size') }}</span><strong>{{ selectedProduct.packSize }}</strong></div>
           <div><span>{{ translate('Origin') }}</span><strong>{{ translate(selectedProduct.origin) }}</strong></div>
-        </div>
-        <a class="btn btn-dark" [href]="productWhatsAppLink(selectedProduct)" target="_blank" rel="noopener">{{
-          translate('Enquire on WhatsApp') }} <i class="fab fa-whatsapp" aria-hidden="true"></i></a>
+        </div> -->
       </div>
+      <section class="product-order-section" aria-labelledby="product-order-title">
+        <h3 id="product-order-title">{{ translate('Choose your order') }}</h3>
+        <div class="product-order-options">
+          <label>
+            {{ translate('Pack size') }}
+            <select [(ngModel)]="selectedOrderPackSize" [ngModelOptions]="{standalone: true}">
+              <option *ngFor="let packSize of productPackSizes(selectedProduct)" [value]="packSize">{{ packSize }}</option>
+            </select>
+          </label>
+          <label>
+            {{ translate('Quantity') }}
+            <input type="number" min="1" step="1" [(ngModel)]="selectedOrderQuantity"
+              [ngModelOptions]="{standalone: true}" inputmode="numeric" placeholder="1">
+          </label>
+        </div>
+        <div class="product-delivery-details">
+          <label>
+            {{ translate('Name (optional)') }}
+            <input type="text" maxlength="100" autocomplete="name" [(ngModel)]="orderContact.name"
+              [ngModelOptions]="{standalone: true}" [placeholder]="translate('Enter your name')">
+          </label>
+          <label>
+            {{ translate('Phone number (optional)') }}
+            <input type="tel" maxlength="30" autocomplete="tel" [(ngModel)]="orderContact.phone"
+              [ngModelOptions]="{standalone: true}" [placeholder]="translate('Enter your phone number')">
+          </label>
+          <label>
+            {{ translate('Delivery area or PIN code (optional)') }}
+            <input type="text" maxlength="100" autocomplete="postal-code" [(ngModel)]="orderContact.deliveryArea"
+              [ngModelOptions]="{standalone: true}" [placeholder]="translate('Enter area or PIN code')">
+          </label>
+        </div>
+        <p class="order-privacy-note">{{ translate('These details are added to your WhatsApp message only when you choose to order.') }}</p>
+        <a class="btn btn-dark" [href]="productWhatsAppLink(selectedProduct, selectedOrderPackSize, selectedOrderQuantity)"
+          target="_blank" rel="noopener">{{ translate('Order on WhatsApp') }}
+          <i class="fab fa-whatsapp" aria-hidden="true"></i></a>
+      </section>
     </div>
 
-    <div class="gallery-modal" *ngIf="selectedGallery" role="dialog" aria-modal="true"
+    <div class="gallery-modal" *ngIf="selectedGallery" role="dialog" aria-modal="true" tabindex="-1"
       [attr.aria-label]="galleryImageAlt(selectedGallery)" (click)="$event.stopPropagation()">
       <button class="modal-close" type="button" [attr.aria-label]="translate('Close gallery image')"
         (click)="closeModal()"><i class="fas fa-xmark" aria-hidden="true"></i></button>
